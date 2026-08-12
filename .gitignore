@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+*.log
+*.pptx
+*.pdf
+*.docx
+*.xlsx
+*.zip
+artifacts/
+renders/
+comparison-output/

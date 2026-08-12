@@ -1,0 +1,19 @@
+{
+  "name": "reconstruct-editable-ppt-skill-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Locked local runtime dependencies for reconstruct-editable-ppt scripts.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node --check scripts/privacy-utils.mjs && node --check scripts/extract-transparent-assets.mjs && node --check scripts/compare-rendered-slides.mjs && node --check scripts/audit-pptx-editability.mjs && node --check scripts/release-preflight.mjs",
+    "preflight": "node scripts/release-preflight.mjs --target ."
+  },
+  "dependencies": {
+    "jszip": "3.10.1",
+    "pixelmatch": "7.2.0",
+    "sharp": "0.35.3"
+  }
+}

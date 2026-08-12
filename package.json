@@ -1,0 +1,14 @@
+{
+  "name": "reconstruct-editable-ppt-skill-repository",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Repository checks for the reconstruct-editable-ppt Agent Skill.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "npm --prefix skill/reconstruct-editable-ppt run check && npm --prefix skill/reconstruct-editable-ppt run preflight",
+    "test": "npm --prefix skill/reconstruct-editable-ppt run check"
+  }
+}

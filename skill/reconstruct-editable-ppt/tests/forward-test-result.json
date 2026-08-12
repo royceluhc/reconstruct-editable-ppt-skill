@@ -1,0 +1,29 @@
+{
+  "fixture": "synthetic-forward-test-v1",
+  "data_classification": "synthetic",
+  "status": "pass_with_diagnostic_difference",
+  "reference": "fixtures/sample-reference.png",
+  "pptx": "fixtures/sample-reconstruction.pptx",
+  "rendered_slide": "artifacts/sample-render/slide-1.png",
+  "editability": {
+    "warning_count": 0,
+    "editable_text_runs": 10,
+    "native_shapes": 64,
+    "native_lines": 16,
+    "pictures": 4,
+    "maximum_single_image_coverage": 0.01,
+    "combined_image_coverage": 0.03
+  },
+  "visual_comparison": {
+    "mismatch_ratio": 0.125,
+    "mean_absolute_rgb_difference": 15.0,
+    "interpretation": "Diagnostic only. Full-size review confirms the same composition and hierarchy with visible differences concentrated in typography, line weight, and some icon/shape proportions. This is acceptable for a forward test of the workflow, but the metrics are not a universal acceptance threshold."
+  },
+  "manual_review": [
+    "The exported PPTX rendered successfully.",
+    "Primary text and simple structure are separate editable objects rather than a flattened slide image.",
+    "No image covers a material portion of the slide.",
+    "The reference and render retain the same title, statement banner, two cost circles, central efficiency node, and conclusion banner.",
+    "Typography and some diagram proportions still require manual calibration in future projects; the skill's representative-slide calibration gate remains necessary."
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "高保真可编辑PPT复刻"
+  short_description: "将高清视觉稿分层复刻为高保真、可编辑、可审计的PPTX"
+  default_prompt: "使用 $reconstruct-editable-ppt 将这些高清视觉稿高保真复刻为可编辑PPTX，并完成渲染与可编辑性审计。"
