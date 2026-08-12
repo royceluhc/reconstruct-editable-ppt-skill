@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { displayPath, formatError, parseArgs, pathMode } from './privacy-utils.mjs';
+import { DEFAULT_LIMITS, assertImageDimensions, assertRegularFileWithinLimit, positiveInteger } from './resource-limits.mjs';
 
 const require = createRequire(import.meta.url);
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -101,13 +102,21 @@ async function main() {
   const outputDir = path.resolve(args.output);
   const publicSafe = Boolean(args['public-safe']);
   const reportPathMode = pathMode(args);
-  const spec = JSON.parse(await fs.readFile(path.resolve(args.spec), 'utf8'));
+  const maxInputBytes = positiveInteger(args['max-input-bytes'], '--max-input-bytes', DEFAULT_LIMITS.inputBytes);
+  const maxPixels = positiveInteger(args['max-pixels'], '--max-pixels', DEFAULT_LIMITS.imagePixels);
+  const maxAssets = positiveInteger(args['max-assets'], '--max-assets', DEFAULT_LIMITS.assetCount);
+  await assertRegularFileWithinLimit(input, maxInputBytes, 'Source image');
+  const specPath = path.resolve(args.spec);
+  await assertRegularFileWithinLimit(specPath, Math.min(maxInputBytes, 5 * 1024 * 1024), 'Asset spec');
+  const spec = JSON.parse(await fs.readFile(specPath, 'utf8'));
   if (!Array.isArray(spec.assets) || spec.assets.length === 0) {
     throw new Error('Spec must contain a non-empty assets array.');
   }
+  if (spec.assets.length > maxAssets) throw new Error(`Spec contains ${spec.assets.length} assets; limit is ${maxAssets}.`);
 
   await fs.mkdir(outputDir, { recursive: true });
-  const sourceMeta = await sharp(input).metadata();
+  const sourceMeta = await sharp(input, { limitInputPixels: maxPixels }).metadata();
+  const sourceSize = assertImageDimensions(sourceMeta, maxPixels, path.basename(input));
   const manifest = [];
 
   for (const item of spec.assets) {
@@ -122,11 +131,12 @@ async function main() {
     if (Object.values(box).some(v => !Number.isFinite(v)) || box.width <= 0 || box.height <= 0) {
       throw new Error(`Invalid bounds for ${name}`);
     }
-    if (box.left < 0 || box.top < 0 || box.left + box.width > sourceMeta.width || box.top + box.height > sourceMeta.height) {
+    if (box.width * box.height > maxPixels) throw new Error(`Asset crop exceeds the ${maxPixels}-pixel limit for ${name}.`);
+    if (box.left < 0 || box.top < 0 || box.left + box.width > sourceSize.width || box.top + box.height > sourceSize.height) {
       throw new Error(`Bounds exceed source image for ${name}`);
     }
 
-    let pipeline = sharp(input).extract(box).ensureAlpha();
+    let pipeline = sharp(input, { limitInputPixels: maxPixels }).extract(box).ensureAlpha();
     if (item.background) {
       const bg = parseHexColor(item.background);
       const tolerance = Number(item.tolerance ?? 18);
@@ -168,7 +178,8 @@ async function main() {
   const manifestPath = path.join(outputDir, 'asset-manifest.json');
   await fs.writeFile(manifestPath, `${JSON.stringify({
     source: displayPath(input, reportPathMode),
-    sourceSize: { width: sourceMeta.width, height: sourceMeta.height },
+    sourceSize,
+    resourceLimits: { maxInputBytes, maxPixels, maxAssets },
     publicSafe,
     assets: manifest,
   }, null, 2)}\n`);
