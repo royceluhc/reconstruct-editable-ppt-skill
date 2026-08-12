@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { displayPath, formatError, parseArgs, pathMode } from './privacy-utils.mjs';
+import { DEFAULT_LIMITS, assertImageDimensions, assertRegularFileWithinLimit, positiveInteger } from './resource-limits.mjs';
 
 const require = createRequire(import.meta.url);
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -36,19 +37,23 @@ const pixelmatch = pixelmatchModule.default ?? pixelmatchModule;
 
 const imageExtensions = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 
-async function collectImages(input) {
+async function collectImages(input, maxImageCount) {
   const absolute = path.resolve(input);
   const stat = await fs.stat(absolute);
+  if (stat.isSymbolicLink()) throw new Error('Image input must not be a symbolic link.');
   if (stat.isFile()) return [absolute];
+  if (!stat.isDirectory()) throw new Error('Image input must be a regular file or directory.');
   const entries = await fs.readdir(absolute, { withFileTypes: true });
-  return entries
+  const images = entries
     .filter(entry => entry.isFile() && imageExtensions.has(path.extname(entry.name).toLowerCase()))
     .map(entry => path.join(absolute, entry.name))
     .sort((a, b) => path.basename(a).localeCompare(path.basename(b), undefined, { numeric: true }));
+  if (images.length > maxImageCount) throw new Error(`Image input contains ${images.length} files; limit is ${maxImageCount}.`);
+  return images;
 }
 
-async function normalizedRaw(file, width, height) {
-  return sharp(file)
+async function normalizedRaw(file, width, height, maxPixels) {
+  return sharp(file, { limitInputPixels: maxPixels })
     .resize(width, height, { fit: 'fill' })
     .flatten({ background: '#ffffff' })
     .ensureAlpha()
@@ -61,8 +66,11 @@ async function main() {
   if (!args.reference || !args.rendered || !args.output) {
     throw new Error('Usage: compare-rendered-slides.mjs --reference ref-file-or-dir --rendered render-file-or-dir --output output-dir [--public-safe] [--path-mode basename|relative|absolute] [--debug]');
   }
-  const references = await collectImages(args.reference);
-  const rendered = await collectImages(args.rendered);
+  const maxInputBytes = positiveInteger(args['max-input-bytes'], '--max-input-bytes', DEFAULT_LIMITS.inputBytes);
+  const maxImageCount = positiveInteger(args['max-images'], '--max-images', DEFAULT_LIMITS.imageCount);
+  const maxPixels = positiveInteger(args['max-pixels'], '--max-pixels', DEFAULT_LIMITS.imagePixels);
+  const references = await collectImages(args.reference, maxImageCount);
+  const rendered = await collectImages(args.rendered, maxImageCount);
   if (references.length !== rendered.length) {
     throw new Error(`Image count mismatch: ${references.length} references vs ${rendered.length} rendered images.`);
   }
@@ -75,12 +83,14 @@ async function main() {
   for (let index = 0; index < references.length; index += 1) {
     const ref = references[index];
     const actual = rendered[index];
-    const meta = await sharp(ref).metadata();
-    const width = meta.width;
-    const height = meta.height;
-    if (!width || !height) throw new Error(`Unable to read dimensions for ${path.basename(ref)}`);
-    const refRaw = await normalizedRaw(ref, width, height);
-    const actualRaw = await normalizedRaw(actual, width, height);
+    await assertRegularFileWithinLimit(ref, maxInputBytes, 'Reference image');
+    await assertRegularFileWithinLimit(actual, maxInputBytes, 'Rendered image');
+    const meta = await sharp(ref, { limitInputPixels: maxPixels }).metadata();
+    const { width, height } = assertImageDimensions(meta, maxPixels, path.basename(ref));
+    const actualMeta = await sharp(actual, { limitInputPixels: maxPixels }).metadata();
+    assertImageDimensions(actualMeta, maxPixels, path.basename(actual));
+    const refRaw = await normalizedRaw(ref, width, height, maxPixels);
+    const actualRaw = await normalizedRaw(actual, width, height, maxPixels);
     const diffRaw = Buffer.alloc(width * height * 4);
     const mismatchPixels = pixelmatch(refRaw, actualRaw, diffRaw, width, height, {
       threshold: Number(args.threshold ?? 0.1),
@@ -130,6 +140,7 @@ async function main() {
     renderedInput: displayPath(args.rendered, reportPathMode),
     publicSafe,
     count: pairs.length,
+    resourceLimits: { maxInputBytes, maxImageCount, maxPixels },
     pairs,
     note: publicSafe
       ? 'Public-safe mode omits visual comparison images and retains diagnostic metrics only.'

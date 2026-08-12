@@ -13,6 +13,7 @@ The workflow preserves the supplied visual as the source of truth while rebuildi
 - audits PPTX editability and suspicious raster coverage;
 - compares rendered slide images with references using diagnostic metrics and full-size review;
 - includes public-release safety guidance and a blocking generic preflight scan.
+- includes reproducible synthetic functional tests and fail-closed resource limits for helper scripts.
 
 ## Requirements
 
@@ -47,6 +48,15 @@ Use $reconstruct-editable-ppt to reconstruct these slide reference images as a h
 
 See `references/script-usage.md` for command examples.
 
+Run the same checks used by CI:
+
+```bash
+cd skill/reconstruct-editable-ppt
+npm ci --ignore-scripts
+npm run check
+npm audit --audit-level=high --omit=dev
+```
+
 ## Privacy and release safety
 
 This repository contains no proprietary slide screenshots, business decks, official logos, customer data, or production PPTX files. The included tests and records are synthetic or sanitized text artifacts.
@@ -62,3 +72,5 @@ The candidate-side preflight intentionally does not accept private project deny 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+The standalone Skill archive also carries `LICENSE` and `THIRD_PARTY_NOTICES.md` inside the Skill folder.

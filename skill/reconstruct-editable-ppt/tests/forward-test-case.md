@@ -1,20 +1,22 @@
 # Forward Test Case
 
-This is a synthetic regression record for validating the reconstruction workflow. It contains no production project, organization, brand, person, or machine-specific path.
+This is the reproducible synthetic regression contract executed by `npm test`. It contains no production project, organization, brand, person, or machine-specific path.
 
 ## Inputs
 
-- Reference visual: `fixtures/sample-reference.png`
-- Candidate PPTX: `fixtures/sample-reconstruction.pptx`
+- Reference source: `synthetic-source.svg`
+- Asset map: `synthetic-assets.json`
+- Candidate PNG and PPTX: generated in an operating-system temporary directory during the test
 
 ## Required checks
 
-1. Render the exported PPTX with the current Presentations helper.
-2. Compare the rendered slide to the reference with `compare-rendered-slides.mjs`.
-3. Run `audit-pptx-editability.mjs`.
-4. Inspect the rendered slide at full size.
-5. Record sanitized commands, relative fixture paths, editability warnings, visual metrics, and manual findings in `forward-test-result.json`.
+1. Render the SVG twice as deterministic synthetic PNG inputs.
+2. Extract a transparent synthetic asset and validate its manifest.
+3. Compare the synthetic PNG pair in public-safe mode and require zero pixel difference.
+4. Generate a minimal synthetic PPTX package and audit its editable text and shapes.
+5. Exercise negative resource-limit cases for image pixels, asset count, and ZIP entry count.
+6. Run the generic release preflight regression suite, including secret redaction, no-extension text, symbolic links, unknown binary content, restricted binaries, and oversized files.
 
 ## Acceptance rule
 
-Pass only when the deck contains editable text and structural objects, has no unreviewed flattening warning, opens and renders successfully, and preserves the reference layout closely enough for controlled reuse. Automated difference values are diagnostic rather than a sole pass/fail threshold.
+Pass only when every assertion exits successfully. The temporary generated artifacts are removed after the test; the repository stores only the synthetic text/SVG inputs and this contract.

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { displayPath, formatError, parseArgs, pathMode } from './privacy-utils.mjs';
+import { DEFAULT_LIMITS, positiveInteger, readRegularFile, validateZipLimits } from './resource-limits.mjs';
 
 const require = createRequire(import.meta.url);
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -90,7 +91,16 @@ async function main() {
   }
   const input = path.resolve(args.input);
   const coverageWarning = Number(args['coverage-warning'] ?? 0.85);
-  const zip = await JSZip.loadAsync(await fs.readFile(input));
+  if (!Number.isFinite(coverageWarning) || coverageWarning <= 0 || coverageWarning > 1) {
+    throw new Error('--coverage-warning must be greater than 0 and no greater than 1.');
+  }
+  const maxInputBytes = positiveInteger(args['max-input-bytes'], '--max-input-bytes', DEFAULT_LIMITS.inputBytes);
+  const maxEntries = positiveInteger(args['max-zip-entries'], '--max-zip-entries', DEFAULT_LIMITS.zipEntries);
+  const maxEntryBytes = positiveInteger(args['max-zip-entry-bytes'], '--max-zip-entry-bytes', DEFAULT_LIMITS.zipEntryBytes);
+  const maxUncompressedBytes = positiveInteger(args['max-uncompressed-bytes'], '--max-uncompressed-bytes', DEFAULT_LIMITS.zipUncompressedBytes);
+  const maxCompressionRatio = positiveInteger(args['max-compression-ratio'], '--max-compression-ratio', DEFAULT_LIMITS.zipCompressionRatio);
+  const zip = await JSZip.loadAsync(await readRegularFile(input, maxInputBytes, 'PPTX input'));
+  validateZipLimits(zip, { maxEntries, maxEntryBytes, maxUncompressedBytes, maxCompressionRatio });
   const presentationXml = await zip.file('ppt/presentation.xml')?.async('string');
   if (!presentationXml) throw new Error('Invalid PPTX: ppt/presentation.xml not found.');
   const sizeMatch = presentationXml.match(/<p:sldSz\b[^>]*\bcx="(\d+)"[^>]*\bcy="(\d+)"/);
@@ -154,6 +164,7 @@ async function main() {
     slideSize,
     slideCount: slides.length,
     heuristicCoverageWarning: coverageWarning,
+    resourceLimits: { maxInputBytes, maxEntries, maxEntryBytes, maxUncompressedBytes, maxCompressionRatio },
     warningCount: globalWarnings.length,
     warnings: globalWarnings,
     slides,

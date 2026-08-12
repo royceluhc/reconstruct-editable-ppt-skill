@@ -18,6 +18,8 @@ Local locked dependencies take precedence. `CODEX_NODE_MODULES` is optional and 
 
 All scripts default to basename-only paths in reports. Use `--path-mode relative` only for a controlled workspace and `--path-mode absolute` only for local debugging. The `--debug` flag may expose local paths in stack traces and must not be used in shared release logs.
 
+The helpers fail closed on excessive input size, decoded image pixels, asset count, ZIP entry count, uncompressed PPTX size, and suspicious ZIP compression ratios. Defaults are intentionally conservative. Raise a limit only for a trusted local artifact after confirming available memory and storage; never raise limits for an untrusted upload simply to make it pass.
+
 ## Extract transparent assets
 
 ```bash
@@ -100,3 +102,5 @@ node scripts/release-preflight.mjs \
 ```
 
 This candidate-side scan uses public generic rules and fails on personal paths, email addresses, phone numbers, common secret patterns, and document/rendered binaries. Project-specific private deny lists must be scanned by trusted tooling outside the release candidate. Never pass a private rule file, its path, or its contents to candidate code. Read [release-safety.md](release-safety.md) for the full policy.
+
+The preflight scans UTF-8 content regardless of filename extension, rejects symbolic links and other special files, rejects unclassified binary content by default, and never prints matched secret text. Its size limit can be lowered for tests with `--max-file-bytes`; files above the configured limit fail closed.
