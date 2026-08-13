@@ -23,6 +23,7 @@ for (const file of [
   'native-presentation-adapter.md',
   'generic-code-adapter.md',
   'rendering-adapter.md',
+  'installation.md',
 ]) {
   await fs.access(path.join(root, 'references', file));
 }

@@ -29,6 +29,8 @@ If a Codex host has the `Presentations` skill, use [codex-presentations-adapter.
 
 If another host has a native presentation API, use [native-presentation-adapter.md](references/native-presentation-adapter.md). If it has only a code library, use [generic-code-adapter.md](references/generic-code-adapter.md). Read the selected adapter before creating a PPTX.
 
+For host-neutral installation and a post-install verification example, read [installation.md](references/installation.md).
+
 ## 2. Protect the approved visual source
 
 - Do not redesign, rewrite, reorder, or add content without authorization.
