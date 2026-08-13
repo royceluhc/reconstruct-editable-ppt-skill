@@ -76,6 +76,19 @@ node scripts/audit-pptx-editability.mjs \
 
 The report checks editable text, object counts, single-image coverage, and suspicious combined raster coverage. It is heuristic and never replaces full-size visual inspection or object selection in PowerPoint.
 
+It also flags text runs containing system Emoji because their appearance can vary across operating systems and renderers. The warning does not prohibit intentional Emoji; review or disclose each occurrence.
+
+## Write a Limited-mode handoff
+
+```bash
+node scripts/write-limited-handoff.mjs \
+  --pptx /abs/deck.pptx \
+  --audit /abs/editability-report.json \
+  --output /abs/limited-handoff.json
+```
+
+The handoff uses basename-only identifiers and binds the exact PPTX and audit report with SHA-256. Create it only after auditing the saved PPTX. The output path must not already exist.
+
 ## Render the exported PPTX
 
 Choose the renderer using [backend-selection.md](backend-selection.md). A Codex host uses its current installed Presentations rendering helper; other hosts use their native presentation renderer or an approved code-backend renderer. Always render the saved PPTX, not only an in-memory preview, and record renderer name/version in delivery notes.

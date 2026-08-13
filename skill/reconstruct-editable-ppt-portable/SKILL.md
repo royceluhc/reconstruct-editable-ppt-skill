@@ -68,11 +68,13 @@ Where Node.js is available, read [script-usage.md](references/script-usage.md) b
 
 The comparison helper does **not** render PPTX. In Full reconstruction mode, render the saved PPTX using the selected backend, compare every slide to its reference, inspect the result at full size, then iterate. Automated pixel difference is diagnostic rather than the sole acceptance criterion.
 
+In Limited reconstruction mode, read [limited-mode-handoff.md](references/limited-mode-handoff.md). Generate a sanitized handoff record with `write-limited-handoff.mjs` so another trusted environment can render and inspect the exact saved file without changing the original mode declaration.
+
 ## 6. Deliver honestly
 
 For a verified Full reconstruction, provide the editable PPTX, rendered previews or montage, a concise disclosure of native and image-based elements, any font substitutions/approximations, and per-slide source notes.
 
-For Limited reconstruction, provide the PPTX and audit evidence, but explicitly state that rendering fidelity remains unverified. For Guidance only, deliver no purported PPTX result.
+For Limited reconstruction, provide the PPTX, editability audit, and Limited-mode handoff record, but explicitly state that rendering fidelity remains unverified. A later external render may append verification evidence; it must not rewrite the original run as Full mode. For Guidance only, deliver no purported PPTX result.
 
 ## Non-negotiable rules
 

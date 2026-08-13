@@ -20,10 +20,10 @@ function run(scriptName, args) {
   return spawnSync(process.execPath, [path.join(scripts, scriptName), ...args], { encoding: 'utf8' });
 }
 
-async function makeSyntheticPptx(output) {
+async function makeSyntheticPptx(output, text = 'Editable synthetic title') {
   const zip = new JSZip();
   zip.file('ppt/presentation.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldSz cx="12192000" cy="6858000"/></p:presentation>');
-  zip.file('ppt/slides/slide1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Editable synthetic title</a:t></a:r></a:p></p:txBody><p:spPr><a:prstGeom prst="rect"/></p:spPr></p:sp><p:sp><p:spPr><a:prstGeom prst="line"/></p:spPr></p:sp></p:spTree></p:cSld></p:sld>');
+  zip.file('ppt/slides/slide1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>${text}</a:t></a:r></a:p></p:txBody><p:spPr><a:prstGeom prst="rect"/></p:spPr></p:sp><p:sp><p:spPr><a:prstGeom prst="line"/></p:spPr></p:sp></p:spTree></p:cSld></p:sld>`);
   await fs.writeFile(output, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
 }
 
@@ -57,6 +57,22 @@ test('synthetic extraction, visual comparison, and PPTX audit are reproducible',
     assert.equal(auditReport.slideCount, 1);
     assert.equal(auditReport.slides[0].textRunCount, 1);
     assert.equal(auditReport.slides[0].shapeCount, 2);
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test('PPTX audit flags editable system Emoji as a portability risk', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ppt-skill-emoji-'));
+  try {
+    const pptx = path.join(root, 'emoji.pptx');
+    const audit = path.join(root, 'audit.json');
+    await makeSyntheticPptx(pptx, 'Editable warning ⚠️');
+    const audited = run('audit-pptx-editability.mjs', ['--input', pptx, '--output', audit]);
+    assert.equal(audited.status, 0, audited.stderr || audited.stdout);
+    const report = JSON.parse(await fs.readFile(audit, 'utf8'));
+    assert.equal(report.slides[0].emojiTextRunCount, 1);
+    assert.match(report.warnings.join(' '), /System Emoji/);
   } finally {
     await fs.rm(root, { recursive: true, force: true });
   }

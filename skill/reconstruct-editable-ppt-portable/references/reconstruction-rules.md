@@ -52,6 +52,7 @@ Use this order unless the reference requires otherwise:
 - Record every substitution as `reference font → installed font` before batch production.
 - Compare glyph width, weight, line height, tracking, and Chinese/Latin numeral behavior—not only the font category.
 - Re-render after every substitution and verify intentional line breaks at original scale.
+- Do not use operating-system Emoji as presentation icons when cross-platform visual fidelity matters. Emoji glyphs vary across operating systems, Office versions, and cloud renderers. Prefer a supplied official asset, a licensed SVG or tightly cropped transparent PNG, or a verified symbol from an embedded/declared font. If Emoji is intentionally retained, disclose the portability risk.
 
 ## 6. Preserve fidelity without flattening
 

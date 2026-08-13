@@ -60,4 +60,4 @@ The expected result is `mode: "full"` with `generic-code-adapter.md`. If the age
 
 ## Codex coexistence
 
-Keep this package separate from the existing `reconstruct-editable-ppt` stable skill. In Codex, the existing stable skill remains the preferred production route. The portable experiment is a companion package until it has passed a representative non-Codex reconstruction and is explicitly approved for broader use.
+Keep this package separate from the existing `reconstruct-editable-ppt` stable skill. In Codex, the existing stable skill remains the preferred production route. The portable package has passed a representative non-Codex generation and editability forward test; each reconstruction still requires the capability mode and quality gates defined by this package. Limited-mode results remain visually unverified until a trusted renderer compares the saved file with its references.

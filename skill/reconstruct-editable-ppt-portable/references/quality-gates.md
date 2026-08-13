@@ -25,6 +25,7 @@ Complete the applicable gates before delivery.
 - Colors, line widths, radii, shadows, and asset scale match closely.
 - No ghost text, duplicate labels, clipping, overflow, or visible repair patch exists.
 - Font substitutions preserve hierarchy and intended line breaks; no substitution silently changes a one-line title into multiple lines.
+- System Emoji are absent from strict-fidelity iconography, or each intentional Emoji use is disclosed as a cross-platform rendering risk.
 
 ## Object gate
 
@@ -32,6 +33,7 @@ Complete the applicable gates before delivery.
 - Lines, bars, axes, cards, and icons can be selected and moved at the intended granularity.
 - No opaque image or mask covers editable content.
 - Image coverage warnings from `audit-pptx-editability.mjs` have been reviewed, not merely ignored.
+- Emoji portability warnings from `audit-pptx-editability.mjs` have been reviewed and resolved or disclosed.
 
 ## Render gate
 
@@ -48,6 +50,7 @@ Complete the applicable gates before delivery.
 - The final response distinguishes native objects, isolated image assets, approximations, and minor layout adjustments.
 - Every slide records its reference visual and any copy, data, or external asset source in speaker notes or a delivery source ledger.
 - Font substitutions and unresolved text uncertainties are disclosed.
+- Limited mode includes a sanitized handoff record bound to the exact PPTX and editability-audit hashes.
 
 ## Public release gate
 

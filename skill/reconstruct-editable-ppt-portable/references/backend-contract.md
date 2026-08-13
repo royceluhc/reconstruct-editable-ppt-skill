@@ -20,7 +20,7 @@ Every selected backend must satisfy these invariants.
 ## Validation contract
 
 - Full mode: render the saved PPTX, compare each page to its reference, review at full size, and iterate.
-- Limited mode: perform object/editability checks and mark visual equivalence as unverified.
+- Limited mode: perform object/editability checks, generate the sanitized handoff record, and mark visual equivalence as unverified. External rendering may append evidence but does not retroactively change the originating mode.
 - Guidance mode: return an object map and backend requirements; do not create a purported finished deck.
 
 ## Failure contract

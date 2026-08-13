@@ -16,6 +16,8 @@ This is the reproducible synthetic regression contract executed by `npm test`. I
 4. Generate a minimal synthetic PPTX package and audit its editable text and shapes.
 5. Exercise negative resource-limit cases for image pixels, asset count, and ZIP entry count.
 6. Run the generic release preflight regression suite, including secret redaction, no-extension text, symbolic links, unknown binary content, restricted binaries, and oversized files.
+7. Detect editable system Emoji and emit a portability warning.
+8. Generate a sanitized Limited-mode handoff and verify its artifact hashes and basename-only identifiers.
 
 ## Acceptance rule
 

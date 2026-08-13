@@ -15,6 +15,8 @@
     "transparent asset extraction produces one manifest entry",
     "public-safe visual comparison reports zero mismatched pixels for identical synthetic images",
     "PPTX audit detects one slide, one editable text run, and two native shapes",
+    "PPTX audit flags system Emoji as a cross-platform portability risk",
+    "Limited-mode handoff binds the exact PPTX and editability audit using basename-only SHA-256 records",
     "resource-limit violations fail closed",
     "release-preflight malicious cases fail without echoing matched secret content"
   ],

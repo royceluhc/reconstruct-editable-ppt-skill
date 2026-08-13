@@ -27,6 +27,10 @@ function decodeXml(value) {
     .replaceAll('&amp;', '&');
 }
 
+function containsEmoji(value) {
+  return /\p{Extended_Pictographic}/u.test(value);
+}
+
 function naturalSlideNumber(name) {
   return Number(name.match(/slide(\d+)\.xml$/)?.[1] ?? Number.MAX_SAFE_INTEGER);
 }
@@ -96,6 +100,7 @@ async function main() {
   for (const slideFile of slideFiles) {
     const xml = await zip.file(slideFile).async('string');
     const textRuns = matches(xml, /<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g).map(m => decodeXml(m[1]));
+    const emojiTextRuns = textRuns.filter(containsEmoji);
     const pictureBlocks = matches(xml, /<p:pic\b[\s\S]*?<\/p:pic>/g).map(m => m[0]);
     const pictureCoverage = pictureBlocks.map(block => {
       const off = block.match(/<a:off\b[^>]*\bx="(-?\d+)"[^>]*\by="(-?\d+)"/);
@@ -120,11 +125,13 @@ async function main() {
     if (pictureBlocks.length === 1 && textRuns.length <= 1 && maxImageCoverage >= 0.5) warnings.push('Slide may be substantially flattened.');
     if (combinedImageCoverage >= coverageWarning && maxImageCoverage < coverageWarning) warnings.push(`Multiple raster images jointly cover approximately ${(combinedImageCoverage * 100).toFixed(1)}% of the slide.`);
     if (largePictureCount >= 3 && combinedImageCoverage >= 0.65 && textRuns.length <= 3) warnings.push('Slide may be flattened into multiple raster tiles.');
+    if (emojiTextRuns.length > 0) warnings.push(`System Emoji detected in ${emojiTextRuns.length} editable text run(s); cross-platform appearance may vary.`);
 
     const report = {
       slide: naturalSlideNumber(slideFile),
       textRunCount: textRuns.length,
       textCharacterCount: textRuns.join('').length,
+      emojiTextRunCount: emojiTextRuns.length,
       shapeCount: matches(xml, /<p:sp\b/g).length,
       groupShapeCount: matches(xml, /<p:grpSp\b/g).length,
       pictureCount: pictureBlocks.length,
