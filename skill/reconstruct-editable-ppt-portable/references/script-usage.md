@@ -1,6 +1,6 @@
 # Portable Script Usage
 
-Install the locked script dependencies in the skill directory:
+Install the locked script dependencies on a reliable local filesystem:
 
 ```bash
 cd /abs/reconstruct-editable-ppt
@@ -14,7 +14,15 @@ SKILL_NODE_MODULES="/path/to/compatible/node_modules" \
 node /abs/skill/scripts/extract-transparent-assets.mjs ...
 ```
 
-Local locked dependencies take precedence. `SKILL_NODE_MODULES` is optional and must not be persisted as a machine-specific path inside the skill. Codex hosts may additionally set `CODEX_NODE_MODULES` as an adapter-level compatibility fallback; no Codex cache path is hard-coded here.
+An explicitly configured `SKILL_NODE_MODULES` takes precedence over dependencies beside the skill. This allows a skill stored on a cloud drive to use dependencies installed on a reliable local filesystem. `SKILL_NODE_MODULES` must not be persisted as a machine-specific path inside the skill. Codex hosts may additionally set `CODEX_NODE_MODULES` as an adapter-level compatibility fallback; no Codex cache path is hard-coded here.
+
+Do not install `node_modules` on cloud drives, synchronized folders, network mounts, or FUSE filesystems. Prefer a persistent local cache; use `/tmp` only when no persistent local cache is available. After installation, run `npm run check` with `SKILL_NODE_MODULES` set. The skill does not require `NODE_PATH`.
+
+For a one-command local runtime installation plus full verification:
+
+```bash
+node scripts/install-local-runtime.mjs --runtime-parent /path/to/local-cache
+```
 
 All scripts default to basename-only paths in reports. Use `--path-mode relative` only for a controlled workspace and `--path-mode absolute` only for local debugging. The `--debug` flag may expose local paths in stack traces and must not be used in shared release logs.
 

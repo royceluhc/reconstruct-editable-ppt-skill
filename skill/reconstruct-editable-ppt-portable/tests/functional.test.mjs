@@ -6,11 +6,12 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { loadPackage } from '../scripts/package-loader.mjs';
 
 const require = createRequire(import.meta.url);
-const JSZip = require('jszip');
-const sharp = require('sharp');
 const skillRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
+const JSZip = loadPackage('jszip', { skillRoot, requireFn: require });
+const sharp = loadPackage('sharp', { skillRoot, requireFn: require });
 const scripts = path.join(skillRoot, 'scripts');
 const sourceSvg = path.join(skillRoot, 'tests', 'synthetic-source.svg');
 const sourceSpec = path.join(skillRoot, 'tests', 'synthetic-assets.json');

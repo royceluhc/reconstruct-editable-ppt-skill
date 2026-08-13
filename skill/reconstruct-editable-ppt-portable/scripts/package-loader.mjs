@@ -2,8 +2,8 @@ import path from 'node:path';
 
 export function moduleDirectories(skillRoot, cwd = process.cwd()) {
   return [...new Set([
-    path.join(skillRoot, 'node_modules'),
     process.env.SKILL_NODE_MODULES,
+    path.join(skillRoot, 'node_modules'),
     process.env.CODEX_NODE_MODULES,
     path.join(cwd, 'node_modules'),
   ].filter(Boolean))];
