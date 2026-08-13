@@ -1,0 +1,13 @@
+{
+  "assets": [
+    {
+      "name": "internal-semantic-label",
+      "x": 18,
+      "y": 18,
+      "width": 55,
+      "height": 55,
+      "background": "#FFFFFF",
+      "trim": true
+    }
+  ]
+}

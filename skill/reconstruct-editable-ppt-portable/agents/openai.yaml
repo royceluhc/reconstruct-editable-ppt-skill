@@ -1,0 +1,4 @@
+interface:
+  display_name: "Portable High-Fidelity Editable PPT"
+  short_description: "将视觉稿跨开发型 Agent 分层复刻为可编辑、可审计的 PPTX"
+  default_prompt: "使用 $reconstruct-editable-ppt-portable 评估当前环境能力，并将这些高清视觉稿高保真复刻为可编辑 PPTX；完成与能力模式相符的渲染及可编辑性审计。"

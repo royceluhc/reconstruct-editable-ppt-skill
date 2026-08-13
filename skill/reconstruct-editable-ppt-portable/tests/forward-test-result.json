@@ -1,0 +1,22 @@
+{
+  "fixture": "synthetic-forward-test-v1",
+  "data_classification": "synthetic",
+  "status": "generated_and_verified_by_npm_test",
+  "stored_inputs": [
+    "tests/synthetic-source.svg",
+    "tests/synthetic-assets.json"
+  ],
+  "generated_inputs": [
+    "reference.png",
+    "rendered.png",
+    "synthetic.pptx"
+  ],
+  "assertions": [
+    "transparent asset extraction produces one manifest entry",
+    "public-safe visual comparison reports zero mismatched pixels for identical synthetic images",
+    "PPTX audit detects one slide, one editable text run, and two native shapes",
+    "resource-limit violations fail closed",
+    "release-preflight malicious cases fail without echoing matched secret content"
+  ],
+  "artifact_retention": "Generated files exist only in an operating-system temporary directory and are deleted after the test."
+}
